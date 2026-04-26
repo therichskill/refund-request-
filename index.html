@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Refund Request</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      text-align: center;
+      padding: 20px;
+      /* Black to green gradient background */
+      background: linear-gradient(135deg, #000000, #006400);
+      min-height: 100vh;
+      margin: 0;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      box-sizing: border-box;
+    }
+    .box {
+      max-width: 400px;
+      width: 100%;
+      margin: auto;
+      padding: 20px;
+      border-radius: 10px;
+      background: white;
+      box-shadow: 0 0 10px rgba(255 255 255 / 0.15);
+      transition: box-shadow 0.3s ease;
+      cursor: pointer;
+      box-sizing: border-box;
+    }
+    /* White glow on box click/focus */
+    .box:focus-within,
+    .box:active {
+      box-shadow: 0 0 20px 6px rgba(255, 255, 255, 0.9);
+      outline: none;
+    }
+    input {
+      width: 90%;
+      max-width: 350px;
+      padding: 12px 10px;
+      margin: 10px 0;
+      border: 1px solid #ccc;
+      border-radius: 6px;
+      outline: none;
+      font-size: 1rem;
+      transition: box-shadow 0.3s ease, transform 0.2s ease;
+      box-sizing: border-box;
+    }
+    /* Input glow on focus */
+    input:focus {
+      box-shadow: 0 0 12px 3px #fff;
+      transform: scale(1.03);
+      border-color: #fff;
+      background: rgba(255 255 255 / 0.85);
+      color: #000;
+    }
+    button {
+      position: relative;
+      overflow: hidden;
+      padding: 14px 25px;
+      background: #008000;
+      color: white;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+      box-shadow: 0 5px 15px rgba(0, 128, 0, 0.6);
+      transition: box-shadow 0.3s ease, transform 0.2s ease;
+      perspective: 1000px;
+      font-size: 1.1rem;
+      font-weight: bold;
+      user-select: none;
+      min-width: 120px;
+      box-sizing: border-box;
+    }
+    button:hover {
+      box-shadow: 0 0 20px 8px #00ff00, 0 8px 30px rgba(0, 255, 0, 0.8);
+      transform: translateY(-3px);
+      animation: glowPulse 1.5s infinite;
+    }
+    button:active {
+      transform: translateY(1px);
+      box-shadow: 0 3px 10px rgba(0, 128, 0, 0.7);
+      animation: none;
+    }
+    @keyframes glowPulse {
+      0%, 100% {
+        box-shadow: 0 0 20px 8px #00ff00, 0 8px 30px rgba(0, 255, 0, 0.8);
+      }
+      50% {
+        box-shadow: 0 0 28px 12px #00ff00, 0 8px 38px rgba(0, 255, 0, 1);
+      }
+    }
+    .hidden {
+      display: none;
+    }
+    h2 {
+      color: white;
+      text-shadow: 0 0 5px #00ff00;
+      user-select: none;
+      margin-bottom: 10px;
+      font-size: 1.6rem;
+      word-break: break-word;
+    }
+    p, b {
+      color: #ccc;
+      user-select: none;
+      margin: 8px 0;
+      font-size: 1rem;
+      word-break: break-word;
+    }
+    /* Ripple effect styles */
+    .ripple {
+      position: absolute;
+      border-radius: 50%;
+      transform: scale(0);
+      animation: ripple-effect 600ms linear;
+      background-color: rgba(255, 255, 255, 0.7);
+      pointer-events: none;
+      z-index: 100;
+    }
+    @keyframes ripple-effect {
+      to {
+        transform: scale(4);
+        opacity: 0;
+      }
+    }
+
+    /* Responsive adjustments */
+    @media (max-width: 480px) {
+      body {
+        padding: 15px;
+      }
+      .box {
+        padding: 15px;
+        width: 95%;
+      }
+      input {
+        width: 95%;
+        font-size: 1.1rem;
+        padding: 14px 12px;
+        margin: 12px 0;
+      }
+      button {
+        width: 100%;
+        padding: 14px 0;
+        font-size: 1.2rem;
+      }
+      h2 {
+        font-size: 1.4rem;
+      }
+      p, b {
+        font-size: 1.1rem;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <div id="formPage" class="box" tabindex="0">
+    <h2>💸 Refund Request</h2>
+    <p>Fill your details below 👇</p>
+
+    <input type="text" id="name" placeholder="Name" required autocomplete="name"/><br />
+    <input type="email" id="email" placeholder="Gmail" required autocomplete="email"/><br />
+    <input type="number" id="age" placeholder="Age" required min="0" /><br />
+    <input type="number" id="amount" placeholder="Refund Amount (₹)" required min="0" /><br />
+
+    <p style="font-size:12px;">Your info is सुरक्षित and used only for request processing.</p>
+
+    <button id="submitBtn" type="button">Submit</button>
+  </div>
+
+  <div id="timerPage" class="box hidden" tabindex="0">
+    <h2>✅ Request Received</h2>
+    <p>Your refund request has been submitted successfully.</p>
+    <p><b>Status:</b> Processing</p>
+    <h3 id="timer" style="color:#0f0;"></h3>
+  </div>
+
+  <script>
+    const submitBtn = document.getElementById('submitBtn');
+    submitBtn.addEventListener('click', function(e) {
+      // Ripple effect on button click
+      const circle = document.createElement('span');
+      const diameter = Math.max(this.clientWidth, this.clientHeight);
+      const radius = diameter / 2;
+
+      circle.style.width = circle.style.height = diameter + 'px';
+      circle.style.left = (e.clientX - this.getBoundingClientRect().left - radius) + 'px';
+      circle.style.top = (e.clientY - this.getBoundingClientRect().top - radius) + 'px';
+      circle.classList.add('ripple');
+
+      // Remove old ripple, if any
+      const ripple = this.querySelector('.ripple');
+      if (ripple) {
+        ripple.remove();
+      }
+      this.appendChild(circle);
+
+      // Form validation & submit logic
+      const name = document.getElementById('name').value.trim();
+      const email = document.getElementById('email').value.trim();
+      const age = document.getElementById('age').value.trim();
+      const amount = document.getElementById('amount').value.trim();
+
+      if (!name || !email || !age || !amount) {
+        alert('Please fill all fields!');
+        return;
+      }
+
+      localStorage.setItem('submitTime', Date.now());
+      showTimerPage();
+    });
+
+    function showTimerPage() {
+      const formBox = document.getElementById('formPage');
+      const timerBox = document.getElementById('timerPage');
+
+      formBox.classList.add('hidden');
+      timerBox.classList.remove('hidden');
+
+      // Add white glow on timer box on show
+      timerBox.style.boxShadow = '0 0 25px 10px rgba(255,255,255,0.85)';
+      timerBox.focus();
+
+      startTimer();
+    }
+
+    function startTimer() {
+      const duration = 48 * 60 * 60 * 1000; // 48 hours
+      const submitTime = localStorage.getItem('submitTime');
+
+      function updateTimer() {
+        const now = Date.now();
+        const remaining = duration - (now - submitTime);
+
+        if (remaining <= 0) {
+          document.getElementById('timer').innerText = 'Completed ✅';
+          return;
+        }
+
+        const hours = Math.floor(remaining / (1000 * 60 * 60));
+        const minutes = Math.floor((remaining / (1000 * 60)) % 60);
+        const seconds = Math.floor((remaining / 1000) % 60);
+
+        document.getElementById('timer').innerText = `⏳ ${hours}h ${minutes}m ${seconds}s remaining`;
+        setTimeout(updateTimer, 1000);
+      }
+
+      updateTimer();
+    }
+
+    // Glow effect on box when clicked or touched for better effect on desktop and mobile
+    document.querySelectorAll('.box').forEach(box => {
+      box.addEventListener('mousedown', () => {
+        box.style.boxShadow = '0 0 20px 6px rgba(255,255,255,0.9)';
+      });
+      box.addEventListener('mouseup', () => {
+        setTimeout(() => {
+          if (!box.matches(':focus-within')) {
+            box.style.boxShadow = '';
+          }
+        },
